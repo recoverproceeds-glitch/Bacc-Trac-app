@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Play With Confidence | Simple Predictor + Pairs Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020508;
+      --felt: #0a3a24;
+      --card: #041018;
+      --accent: #f4c96b;
+      --accent-soft: rgba(244, 201, 107, 0.14);
+      --accent-strong: #ffdd82;
+      --accent-green: #3cf2a0;
+      --text: #f7f7ff;
+      --text-soft: #a6b0d8;
+      --border: #244a4a;
+      --danger: #ff4b6a;
+      --danger-soft: rgba(255, 75, 106, 0.15);
+      --banker: #ff4b6a;
+      --player: #4bb4ff;
+      --tie: #ffd95e;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-soft: 0 22px 48px rgba(0, 0, 0, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, #11432a 0, #020508 45%, #000 100%),
+        radial-gradient(circle at bottom right, #152746 0, #020508 40%, #000 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 980px;
+      background:
+        linear-gradient(140deg, rgba(12, 74, 46, 0.95), rgba(2, 5, 8, 0.98)),
+        radial-gradient(circle at top left, rgba(244, 201, 107, 0.18), transparent 60%);
+      border-radius: 24px;
+      padding: 14px 12px 16px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(244, 201, 107, 0.32);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-shell::before {
+      content: "";
+      position: absolute;
+      inset: -80px;
+      background:
+        radial-gradient(circle at top left, rgba(244, 201, 107, 0.08), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(60, 242, 160, 0.08), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    header {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      z-index: 1;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+      opacity: 0.92;
+    }
+
+    .brand-divider {
+      width: 24px;
+      height: 1px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--accent-strong), transparent);
+      opacity: 0.8;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-pill {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 201, 107, 0.55);
+      background: rgba(10, 35, 24, 0.96);
+      color: var(--accent-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .title-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 10px rgba(244, 201, 107, 0.8);
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      opacity: 0.95;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(26, 68, 56, 0.9);
+      background: rgba(0, 10, 4, 0.92);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .pill span.key {
+      border-radius: 4px;
+      padding: 1px 5px;
+      border: 1px solid rgba(244, 201, 107, 0.65);
+      font-size: 0.68rem;
+      color: var(--accent-strong);
+      background: rgba(10, 35, 24, 0.96);
+      box-shadow: 0 0 8px rgba(244, 201, 107, 0.65);
+    }
+
+    main {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
+      gap: 10px;
+      z-index: 1;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background:
+        radial-gradient(circle at top left, rgba(12, 148, 91, 0.16), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(244, 201, 107, 0.06), transparent 50%),
+        linear-gradient(135deg, rgba(1, 10, 7, 0.98), rgba(1, 7, 13, 0.98));
+      border-radius: var(--radius-lg);
+      padding: 10px 9px 12px;
+      border: 1px solid rgba(31, 92, 72, 0.85);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -60px;
+      background:
+        radial-gradient(circle at top right, rgba(244, 201, 107, 0.09), transparent 60%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-header h2 {
+      font-size: 0.88rem;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-strong);
+    }
+
+    .badge {
+      font-size: 0.6rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 201, 107, 0.6);
+      color: var(--accent-strong);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      background: rgba(10, 35, 24, 0.95);
+    }
+
+    .badge.accent {
+      border-color: rgba(60, 242, 160, 0.6);
+      color: var(--accent-green);
+      background: rgba(3, 23, 14, 0.95);
+      box-shadow: 0 0 18px rgba(60, 242, 160, 0.45);
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 620px) {
+      .controls-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      border-radius: var(--radius-md);
+      padding: 7px 8px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease,
+        border-color 0.08s ease, opacity 0.08s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+
+    button.banker {
+      background: radial-gradient(circle at top, #ff9bad 0, #ff4b6a 40%, #8a1027 100%);
+      color: #1a0409;
+      box-shadow: 0 12px 26px rgba(255, 75, 106, 0.5);
+    }
+
+    button.player {
+      background: radial-gradient(circle at top, #a5ddff 0, #4bb4ff 40%, #0d5b96 100%);
+      color: #02101d;
+      box-shadow: 0 12px 26px rgba(75, 180, 255, 0.5);
+    }
+
+    button.tie {
+      background: radial-gradient(circle at top, #ffe8a5 0, #ffd95e 40%, #b38712 100%);
+      color: #201504;
+      box-shadow: 0 12px 26px rgba(255, 217, 94, 0.5);
+    }
+
+    button.outline {
+      background: radial-gradient(circle at top left, rgba(8, 47, 35, 0.9), rgba(2, 8, 8, 0.98));
+      color: var(--accent-strong);
+      border: 1px solid rgba(244, 201, 107, 0.7);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+      font-size: 0.72rem;
+    }
+
+    button.small {
+      padding: 5px 8px;
+      font-size: 0.7rem;
+      border-radius: 999px;
+    }
+
+    button.danger {
+      border-color: rgba(255, 75, 106, 0.9);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    .meta-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(32, 83, 68, 0.95);
+      background: radial-gradient(circle at top left, rgba(8, 47, 35, 0.9), rgba(0, 6, 10, 0.98));
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+      margin-left: 4px;
+    }
+
+    .chip strong {
+      color: var(--accent-strong);
+    }
+
+    .chip.green {
+      border-color: rgba(60, 242, 160, 0.8);
+      color: var(--accent-green);
+      box-shadow: 0 0 14px rgba(60, 242, 160, 0.6);
+    }
+
+    .chip.gold {
+      border-color: rgba(244, 201, 107, 0.85);
+      color: var(--accent-strong);
+      box-shadow: 0 0 14px rgba(244, 201, 107, 0.55);
+    }
+
+    .grid-shell {
+      border-radius: var(--radius-md);
+      background:
+        radial-gradient(circle at top left, rgba(10, 56, 38, 0.5), transparent 60%),
+        linear-gradient(145deg, rgba(0, 10, 6, 0.96), rgba(0, 3, 10, 0.98));
+      border: 1px solid rgba(32, 83, 68, 0.95);
+      padding: 6px 7px;
+      max-height: 360px;
+      overflow: auto;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.9);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+    }
+
+    th,
+    td {
+      padding: 3px 4px;
+      text-align: center;
+      border-bottom: 1px solid rgba(17, 50, 40, 0.95);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-strong);
+      background: radial-gradient(circle at top, rgba(8, 47, 35, 0.98), rgba(0, 8, 12, 0.96));
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(0, 18, 10, 0.92);
+    }
+
+    tr:nth-child(odd) {
+      background: rgba(1, 10, 7, 0.92);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .tag.p {
+      color: var(--player);
+      border-color: rgba(75, 180, 255, 0.8);
+    }
+
+    .tag.b {
+      color: var(--banker);
+      border-color: rgba(255, 75, 106, 0.8);
+    }
+
+    .tag.t {
+      color: var(--tie);
+      border-color: rgba(255, 217, 94, 0.8);
+    }
+
+    .tag.empty {
+      color: var(--text-soft);
+      border-color: rgba(32, 83, 68, 0.9);
+      opacity: 0.7;
+    }
+
+    .hit-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(32, 83, 68, 0.9);
+      background: rgba(0, 10, 6, 0.9);
+      color: var(--text-soft);
+    }
+
+    .hit-pill.win {
+      border-color: rgba(60, 242, 160, 0.9);
+      color: var(--accent-green);
+    }
+
+    .hit-pill.loss {
+      border-color: rgba(255, 75, 106, 0.9);
+      color: var(--danger);
+    }
+
+    .pair-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(244, 201, 107, 0.8);
+      background: rgba(40, 26, 4, 0.9);
+      color: var(--accent-strong);
+    }
+
+    .strategy-box {
+      background:
+        radial-gradient(circle at top left, rgba(10, 56, 38, 0.7), rgba(0, 5, 8, 0.98));
+      border-radius: var(--radius-md);
+      padding: 8px 9px;
+      border: 1px solid rgba(32, 106, 75, 0.9);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.85);
+      max-height: 210px;
+      overflow-y: auto;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .strategy-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--accent-strong);
+      margin-bottom: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      background: rgba(0, 10, 4, 0.97);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(34, 97, 70, 0.95);
+      padding: 7px 9px;
+      color: var(--text);
+      font-size: 0.78rem;
+      outline: none;
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.35;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+    }
+
+    textarea:focus {
+      border-color: var(--accent-strong);
+      box-shadow:
+        0 0 0 1px rgba(244, 201, 107, 0.4),
+        0 14px 30px rgba(0, 0, 0, 0.9);
+    }
+
+    .note-label-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .helper-link {
+      font-size: 0.72rem;
+      color: var(--accent-green);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .helper-link:hover {
+      opacity: 0.85;
+    }
+
+    .helper-text {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="title-block">
+        <div class="brand-row">
+          <span class="brand-mark">Play With Confidence</span>
+          <span class="brand-divider"></span>
+          <span class="subtitle" style="font-size:0.76rem;">Simple Live Predictor + Pair Tracker</span>
+        </div>
+        <h1>
+          Bacc-Track Pro
+          <span class="title-pill">
+            <span class="title-pill-dot"></span>
+            Auto Next-Bet View
+          </span>
+        </h1>
+        <div class="subtitle">
+          You log B / P / T, tap Pair when it hits. The board tracks accuracy, pair frequency, and whispers when a “pair prediction” zone is forming.
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="pill">
+          <span class="key">B</span> Banker · <span class="key">P</span> Player · <span class="key">T</span> Tie
+        </div>
+        <div class="pill">
+          <span class="key">⌫</span> Undo · <span class="key">C</span> Clear shoe
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="card-header">
+          <h2>Shoe · Results, Pairs & Predictions</h2>
+          <span class="badge accent" id="heatBadge">Waiting</span>
+        </div>
+        <div class="card-body">
+          <div class="controls-row">
+            <button class="banker" data-result="B">Banker</button>
+            <button class="player" data-result="P">Player</button>
+            <button class="tie" data-result="T">Tie</button>
+            <button class="outline" id="pairBtn">Pair Hit</button>
+            <button class="outline" id="undoBtn">Undo</button>
+          </div>
+
+          <div class="meta-row" style="margin-top:6px;">
+            <div class="meta-group">
+              <span>Shoe #</span>
+              <input id="shoeNumberInput" type="number" min="1" step="1"
+                style="width:60px;background:transparent;border:1px solid rgba(34,97,70,0.95);border-radius:8px;color:var(--text);font-size:0.76rem;padding:2px 6px;">
+              <span>| Window</span>
+              <select id="windowSelect" style="background:transparent;border-radius:8px;border:1px solid rgba(34,97,70,0.8);color:var(--text-soft);font-size:0.74rem;padding:2px 5px;">
+                <option value="15">Last 15</option>
+                <option value="25">Last 25</option>
+                <option value="40">Last 40</option>
+                <option value="0">Whole shoe</option>
+              </select>
+            </div>
+            <div class="meta-group" id="strategySummary"></div>
+          </div>
+
+          <div class="grid-shell" style="margin-top:6px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Result</th>
+                  <th>Pair?</th>
+                  <th>Predicted</th>
+                  <th>Hit?</th>
+                  <th>Strategy</th>
+                  <th>Hit %</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="helper-text" style="margin-top:4px;">
+            Tap <strong>Pair Hit</strong> any time the first two cards of Player or Banker make a pair. The tracker shows how often they’ve appeared, and the pair chip will say when you’re in a “more likely than usual” stretch – but remember, the deck never owes you a pair.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Strategy Engine, Pairs & Notes</h2>
+          <span class="badge">Hit-Rate View</span>
+        </div>
+        <div class="card-body">
+          <div class="strategy-box">
+            <div class="strategy-title">How this simple engine works</div>
+            <p>For every hand, the board looks at three tiny systems:</p>
+            <ul style="margin:4px 0 4px 18px;padding:0;font-size:0.76rem;">
+              <li><strong>Follow Winner:</strong> bet same as last non-tie.</li>
+              <li><strong>Opposite Winner:</strong> bet against last non-tie.</li>
+              <li><strong>Run-Then-Fade:</strong> if current run ≥2, bet it continues, otherwise fade it.</li>
+            </ul>
+            <p style="margin:4px 0;">
+              It scores each system on how often it would have been right so far in this shoe (inside the chosen window).
+              The system with the best hit-rate becomes the <strong>Active</strong> one, and its call is shown as the "Next bet".
+            </p>
+            <p style="margin:4px 0;">
+              When the active system is running at <strong>68% or better</strong> inside the window, the badge turns
+              green and shows "HOT ≥ 68%". That can be your cue to take a few shots (for example, try to win three bets and be done for this shoe).
+            </p>
+            <hr style="border:none;border-top:1px solid rgba(34,97,70,0.7);margin:6px 0;">
+            <div class="strategy-title" style="margin-top:2px;">Pairs – tracking & “coming up” zones</div>
+            <p style="margin:4px 0;">
+              The <strong>Pair Hit</strong> button is a counter. If the first two cards on Player or Banker form a pair, tap it once for that hand.
+            </p>
+            <p style="margin:4px 0;">
+              Typical odds in an 8-deck game are roughly:
+            </p>
+            <ul style="margin:4px 0 4px 18px;padding:0;font-size:0.76rem;">
+              <li>Player pair ≈ 7–8% of hands</li>
+              <li>Banker pair ≈ 7–8% of hands</li>
+              <li>Any side pair (Either Pair) ≈ 14% of hands</li>
+            </ul>
+            <p style="margin:4px 0;">
+              The app checks how many hands it’s been since your last pair, and compares that to the usual 14% rate.
+              When the gap gets noticeably longer than “normal” and your pair percentage is still low, it flags a gentle
+              <strong>“pair prediction coming up”</strong> zone on the chip – and, if your browser allows it, with a short voice prompt.
+            </p>
+            <p style="margin:4px 0;">
+              It’s not magic and it doesn’t force a pair – it just keeps real counts so you’re not guessing from feeling alone.
+            </p>
+          </div>
+
+          <div style="margin-top:8px;">
+            <div class="note-label-row">
+              <span class="strategy-title" style="margin-bottom:0;">Shoe Notes</span>
+              <span class="helper-link" id="insertNoteTemplateLink">Insert quick template</span>
+            </div>
+            <textarea id="shoeNotes"
+              placeholder="Example: Waited until active system hit 70% over last 25 hands. Took 3 bets, pair zone chip lit once around hand 30, locked +3 units and stopped."></textarea>
+            <div class="helper-text">
+              Notes are saved per shoe number in this browser only.
+            </div>
+          </div>
+
+          <div style="margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <button class="small outline danger" id="clearShoeBtn">Full reset (this shoe only)</button>
+            <button class="small outline" id="exportJsonBtn">Export session JSON</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "playWithConfidence_simplePredictor_pairs_voice_v1";
+
+    const state = {
+      shoeNumber: 1,
+      history: [], // { r: "B"|"P"|"T", pair: boolean }
+      notesByShoe: {},
+      lastPairWarningIndex: -1
+    };
+
+    const shoeNumberInput = document.getElementById("shoeNumberInput");
+    const windowSelect = document.getElementById("windowSelect");
+    const historyTableBody = document.getElementById("historyTableBody");
+    const heatBadge = document.getElementById("heatBadge");
+    const strategySummary = document.getElementById("strategySummary");
+    const shoeNotes = document.getElementById("shoeNotes");
+    const insertNoteTemplateLink = document.getElementById("insertNoteTemplateLink");
+
+    const undoBtn = document.getElementById("undoBtn");
+    const pairBtn = document.getElementById("pairBtn");
+    const clearShoeBtn = document.getElementById("clearShoeBtn");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const resultButtons = document.querySelectorAll("button[data-result]");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state.shoeNumber = parsed.shoeNumber ?? 1;
+        let hist = Array.isArray(parsed.history) ? parsed.history : [];
+        if (hist.length && typeof hist[0] === "string") {
+          hist = hist.map(r => ({ r, pair: false }));
+        }
+        state.history = hist;
+        state.notesByShoe = parsed.notesByShoe || {};
+        state.lastPairWarningIndex = parsed.lastPairWarningIndex ?? -1;
+      } catch (e) {
+        console.warn("loadState failed", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        const toSave = {
+          shoeNumber: state.shoeNumber,
+          history: state.history,
+          notesByShoe: state.notesByShoe,
+          lastPairWarningIndex: state.lastPairWarningIndex
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {
+        console.warn("saveState failed", e);
+      }
+    }
+
+    function tagSpan(result) {
+      const span = document.createElement("span");
+      if (result === "P") {
+        span.className = "tag p";
+        span.textContent = "P";
+      } else if (result === "B") {
+        span.className = "tag b";
+        span.textContent = "B";
+      } else if (result === "T") {
+        span.className = "tag t";
+        span.textContent = "T";
+      } else {
+        span.className = "tag empty";
+        span.textContent = "";
+      }
+      return span;
+    }
+
+    function historyResults() {
+      return state.history.map(h => h.r);
+    }
+
+    function predictFollowWinner(results) {
+      const last = [...results].reverse().find(r => r === "B" || r === "P");
+      return last || null;
+    }
+
+    function predictOppositeWinner(results) {
+      const last = [...results].reverse().find(r => r === "B" || r === "P");
+      if (!last) return null;
+      return last === "B" ? "P" : "B";
+    }
+
+    function predictRunThenFade(results) {
+      const nonTies = results.filter(r => r === "B" || r === "P");
+      if (!nonTies.length) return null;
+      const last = nonTies[nonTies.length - 1];
+      let runLen = 1;
+      for (let i = nonTies.length - 2; i >= 0; i--) {
+        if (nonTies[i] === last) runLen++;
+        else break;
+      }
+      if (runLen >= 2) {
+        return last;
+      } else {
+        return last === "B" ? "P" : "B";
+      }
+    }
+
+    const SYSTEMS = [
+      { id: "FW", name: "Follow Winner", predict: predictFollowWinner },
+      { id: "OW", name: "Opposite Winner", predict: predictOppositeWinner },
+      { id: "RF", name: "Run-Then-Fade", predict: predictRunThenFade }
+    ];
+
+    function computeSystemStats(results, windowSize) {
+      const stats = SYSTEMS.map(sys => ({
+        id: sys.id,
+        name: sys.name,
+        hits: 0,
+        total: 0,
+        pct: 0
+      }));
+
+      const startIndex = windowSize > 0 && results.length > windowSize
+        ? results.length - windowSize
+        : 0;
+
+      for (let i = startIndex + 1; i < results.length; i++) {
+        const past = results.slice(0, i);
+        const actual = results[i];
+        if (actual !== "B" && actual !== "P") continue;
+        for (const s of stats) {
+          const sys = SYSTEMS.find(x => x.id === s.id);
+          const pred = sys.predict(past);
+          if (!pred) continue;
+          s.total++;
+          if (pred === actual) s.hits++;
+        }
+      }
+
+      for (const s of stats) {
+        s.pct = s.total ? (s.hits / s.total) * 100 : 0;
+      }
+      return stats;
+    }
+
+    function computePairStats(history, windowSize) {
+      const totalHands = history.length;
+      const totalPairs = history.filter(h => h.pair).length;
+      const pctAll = totalHands ? (totalPairs / totalHands) * 100 : 0;
+
+      const startIndex = windowSize > 0 && history.length > windowSize
+        ? history.length - windowSize
+        : 0;
+      const windowSlice = history.slice(startIndex);
+      const windowHands = windowSlice.length;
+      const windowPairs = windowSlice.filter(h => h.pair).length;
+      const pctWindow = windowHands ? (windowPairs / windowHands) * 100 : 0;
+
+      let lastPairIndex = -1;
+      history.forEach((h, idx) => {
+        if (h.pair) lastPairIndex = idx;
+      });
+      const gap = lastPairIndex === -1 ? history.length : history.length - 1 - lastPairIndex;
+
+      return {
+        totalPairs,
+        pctAll,
+        windowPairs,
+        pctWindow,
+        windowHands,
+        gap,
+        lastPairIndex
+      };
+    }
+
+    function computePairZone(pairStats) {
+      const hands = pairStats.windowHands || state.history.length;
+      if (hands < 12) {
+        return { inZone: false, reason: "Not enough hands yet." };
+      }
+      if (pairStats.gap < 9) {
+        return { inZone: false, reason: "Gap since last pair is still typical." };
+      }
+      if (pairStats.pctAll > 18) {
+        return { inZone: false, reason: "Pairs already running above-normal; no chase." };
+      }
+      return {
+        inZone: true,
+        reason: `Gap ${pairStats.gap} hands, pairs running light (${pairStats.pctAll.toFixed(1)}% shoe).`
+      };
+    }
+
+    function chooseActiveSystem(results, windowSize) {
+      const stats = computeSystemStats(results, windowSize);
+      stats.sort((a, b) => b.pct - a.pct);
+      const best = stats[0];
+      return { best, stats };
+    }
+
+    function speakPairPrediction() {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        const utter = new SpeechSynthesisUtterance("Pair prediction coming up.");
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        utter.volume = 0.9;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn("speech synthesis failed", e);
+      }
+    }
+
+    function renderTable() {
+      historyTableBody.innerHTML = "";
+      const windowSize = parseInt(windowSelect.value, 10);
+      const results = historyResults();
+      const { best } = chooseActiveSystem(results, windowSize);
+      const pairStats = computePairStats(state.history, windowSize);
+      const pairZone = computePairZone(pairStats);
+
+      strategySummary.innerHTML = "";
+      if (results.length < 5 || !best || best.total === 0) {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.textContent = "Need more hands before accuracy means anything.";
+        strategySummary.appendChild(chip);
+      } else {
+        const accChip = document.createElement("div");
+        accChip.className = "chip";
+        accChip.innerHTML = `<span>Active:</span> <strong>${best.name}</strong> <span>(${best.pct.toFixed(1)}% in window)</span>`;
+        strategySummary.appendChild(accChip);
+      }
+
+      const pairChip = document.createElement("div");
+      pairChip.className = "chip";
+      const pctWinTxt = pairStats.windowHands ? pairStats.pctWindow.toFixed(1) + "%" : "0%";
+      pairChip.innerHTML = `<span>Pairs:</span> <strong>${pairStats.totalPairs}</strong> shoe · <strong>${pairStats.windowPairs}</strong> / ${pairStats.windowHands || 0} in window (${pctWinTxt})`;
+      strategySummary.appendChild(pairChip);
+
+      const zoneChip = document.createElement("div");
+      zoneChip.className = "chip";
+      if (pairZone.inZone) {
+        zoneChip.classList.add("gold");
+        zoneChip.innerHTML = `<strong>Pair zone:</strong> coming up · gap ${pairStats.gap}`;
+      } else {
+        zoneChip.innerHTML = `<span>Pair zone:</span> calm`;
+      }
+      strategySummary.appendChild(zoneChip);
+
+      heatBadge.textContent = "Waiting";
+      heatBadge.classList.remove("accent");
+      if (best && best.total >= 5) {
+        if (best.pct >= 68) {
+          heatBadge.textContent = "HOT ≥ 68%";
+          heatBadge.classList.add("accent");
+        } else {
+          heatBadge.textContent = best.pct.toFixed(1) + "% in window";
+        }
+      }
+
+      for (let i = 0; i < state.history.length; i++) {
+        const handNo = i + 1;
+        const hand = state.history[i];
+        const actual = hand.r;
+
+        const partialResults = results.slice(0, i);
+        let activeSys = null;
+        let activeStats = null;
+        if (partialResults.length > 1) {
+          const { best: pastBest } = chooseActiveSystem(results.slice(0, i), windowSize);
+          activeSys = SYSTEMS.find(s => s.id === pastBest.id);
+          activeStats = pastBest;
+        }
+
+        const prediction = activeSys ? activeSys.predict(partialResults) : null;
+        const isHit = prediction && (actual === prediction);
+
+        const tr = document.createElement("tr");
+
+        const tdIndex = document.createElement("td");
+        tdIndex.textContent = handNo;
+
+        const tdResult = document.createElement("td");
+        tdResult.appendChild(tagSpan(actual));
+
+        const tdPair = document.createElement("td");
+        if (hand.pair) {
+          const pp = document.createElement("span");
+          pp.className = "pair-pill";
+          pp.textContent = "Pair";
+          tdPair.appendChild(pp);
+        } else {
+          tdPair.textContent = "";
+        }
+
+        const tdPred = document.createElement("td");
+        if (prediction) {
+          tdPred.appendChild(tagSpan(prediction));
+        } else {
+          tdPred.appendChild(tagSpan(null));
+        }
+
+        const tdHit = document.createElement("td");
+        const hitPill = document.createElement("span");
+        hitPill.className = "hit-pill" + (prediction ? (isHit ? " win" : " loss") : "");
+        hitPill.textContent = prediction ? (isHit ? "Hit" : "Miss") : "";
+        tdHit.appendChild(hitPill);
+
+        const tdSys = document.createElement("td");
+        tdSys.textContent = activeSys ? activeSys.name : "";
+
+        const tdPct = document.createElement("td");
+        if (activeStats && activeStats.total > 0) {
+          tdPct.textContent = activeStats.pct.toFixed(1) + "%";
+        } else {
+          tdPct.textContent = "";
+        }
+
+        tr.appendChild(tdIndex);
+        tr.appendChild(tdResult);
+        tr.appendChild(tdPair);
+        tr.appendChild(tdPred);
+        tr.appendChild(tdHit);
+        tr.appendChild(tdSys);
+        tr.appendChild(tdPct);
+
+        historyTableBody.appendChild(tr);
+      }
+
+      if (pairZone.inZone && state.history.length - 1 > state.lastPairWarningIndex) {
+        state.lastPairWarningIndex = state.history.length - 1;
+        saveState();
+        speakPairPrediction();
+      }
+    }
+
+    function renderMeta() {
+      shoeNumberInput.value = state.shoeNumber;
+      const key = String(state.shoeNumber);
+      shoeNotes.value = state.notesByShoe[key] || "";
+    }
+
+    function addResult(result) {
+      state.history.push({ r: result, pair: false });
+      saveState();
+      renderTable();
+    }
+
+    resultButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const result = btn.dataset.result;
+        addResult(result);
+      });
+    });
+
+    pairBtn.addEventListener("click", () => {
+      if (!state.history.length) return;
+      const last = state.history[state.history.length - 1];
+      last.pair = !last.pair;
+      saveState();
+      renderTable();
+    });
+
+    undoBtn.addEventListener("click", () => {
+      state.history.pop();
+      saveState();
+      renderTable();
+    });
+
+    clearShoeBtn.addEventListener("click", () => {
+      if (!confirm("Clear this shoe's results? Notes stay saved for this shoe.")) return;
+      state.history = [];
+      state.lastPairWarningIndex = -1;
+      saveState();
+      renderTable();
+    });
+
+    shoeNumberInput.addEventListener("change", () => {
+      const val = parseInt(shoeNumberInput.value, 10);
+      state.shoeNumber = isNaN(val) || val < 1 ? 1 : val;
+      saveState();
+      renderMeta();
+      renderTable();
+    });
+
+    windowSelect.addEventListener("change", () => {
+      renderTable();
+    });
+
+    shoeNotes.addEventListener("input", () => {
+      const key = String(state.shoeNumber);
+      state.notesByShoe[key] = shoeNotes.value;
+      saveState();
+    });
+
+    insertNoteTemplateLink.addEventListener("click", () => {
+      const template = [
+        "Window: ____ hands   Target hit%: 68+",
+        "When I started betting: ___________________",
+        "Pairs seen so far (shoe / window): ________",
+        "Pair zone chip lit around hand: ___________",
+        "Shots taken (aim ~3 bets): ________________",
+        "Result this shoe (units): _________________"
+      ].join("\n");
+      if (!shoeNotes.value.trim()) {
+        shoeNotes.value = template;
+      } else {
+        shoeNotes.value += "\n\n" + template;
+      }
+      const key = String(state.shoeNumber);
+      state.notesByShoe[key] = shoeNotes.value;
+      saveState();
+    });
+
+    exportJsonBtn.addEventListener("click", () => {
+      const blob = new Blob([localStorage.getItem(STORAGE_KEY) || "{}"], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const now = new Date();
+      const stamp =
+        now.getFullYear().toString() +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        String(now.getDate()).padStart(2, "0") +
+        "-" +
+        String(now.getHours()).padStart(2, "0") +
+        String(now.getMinutes()).padStart(2, "0");
+      a.download = `play-with-confidence-simple-pairs-voice-session-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      const key = e.key.toLowerCase();
+      if (key === "b") {
+        addResult("B");
+      } else if (key === "p") {
+        addResult("P");
+      } else if (key === "t") {
+        addResult("T");
+      } else if (key === "c") {
+        clearShoeBtn.click();
+      } else if (key === "backspace") {
+        e.preventDefault();
+        undoBtn.click();
+      }
+    });
+
+    loadState();
+    renderMeta();
+    renderTable();
+  </script>
+</body>
+</html>
